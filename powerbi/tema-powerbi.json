@@ -1,0 +1,27 @@
+{
+  "name": "Presupuesto personal",
+  "dataColors": ["#17657a", "#6d8796", "#a5bac4", "#b9822a", "#b42318", "#1b7f55", "#455866", "#8d9ba5"],
+  "background": "#ffffff",
+  "foreground": "#16202a",
+  "tableAccent": "#17657a",
+  "good": "#1b7f55",
+  "neutral": "#b9822a",
+  "bad": "#b42318",
+  "maximum": "#17657a",
+  "center": "#a5bac4",
+  "minimum": "#e6edf0",
+  "textClasses": {
+    "callout": { "fontSize": 28, "fontFace": "Segoe UI Semibold", "color": "#16202a" },
+    "title": { "fontSize": 14, "fontFace": "Segoe UI Semibold", "color": "#16202a" },
+    "header": { "fontSize": 12, "fontFace": "Segoe UI Semibold", "color": "#5b6876" },
+    "label": { "fontSize": 12, "fontFace": "Segoe UI", "color": "#5b6876" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "border": [{ "show": true, "color": { "solid": { "color": "#dde3e7" } }, "radius": 8 }],
+        "background": [{ "show": true, "color": { "solid": { "color": "#ffffff" } } }]
+      }
+    }
+  }
+}

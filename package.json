@@ -1,0 +1,17 @@
+{
+  "name": "presupuesto-personal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App de presupuesto personal (HTML/JS sin build) con Firebase y Power BI.",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "db": "node --no-warnings database/build-db.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}
