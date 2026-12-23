@@ -1,4 +1,4 @@
-// Genera presupuesto.db (SQLite), los CSV de ejemplo para Power BI y app/js/kit-data.js.
+// Genera presupuesto.db (SQLite) con un usuario de ejemplo, solo para probar el esquema.
 // Uso: node database/build-db.mjs   (Node 22.5 o superior, usa el módulo node:sqlite)
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync } from 'node:fs';
@@ -13,7 +13,7 @@ const db = new DatabaseSync(rutaDb);
 db.exec(readFileSync(join(raiz, 'database', 'schema.sql'), 'utf8'));
 db.exec(readFileSync(join(raiz, 'database', 'seed.sql'), 'utf8'));
 
-// ---------- Usuario de ejemplo (datos ficticios, solo para probar Power BI) ----------
+// ---------- Usuario de ejemplo (datos ficticios, solo para pruebas) ----------
 const U = 'ejemplo';
 db.prepare(`INSERT INTO usuario (id, nombre, moneda, simbolo, tipo_ingreso, dia_deposito_ini, dia_deposito_fin)
             VALUES (?, 'Usuario de ejemplo', 'PEN', 'S/', 'beca', 8, 15)`).run(U);
@@ -77,31 +77,6 @@ for (let d = new Date(2026, 0, 1); d <= new Date(2027, 11, 31); d.setDate(d.getD
   insF.run(ymd(d), d.getFullYear(), d.getMonth() + 1, meses[d.getMonth()], ymd(d).slice(0, 7), d.getDate(), dow, dias[dow - 1],
     semanaIso(d), Math.floor(d.getMonth() / 3) + 1, dow >= 6 ? 1 : 0);
 }
-
-// ---------- CSV para Power BI ----------
-const celda = v => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-const csv = (cols, filas) => [cols.join(','), ...filas.map(f => cols.map(c => celda(f[c])).join(','))].join('\n') + '\n';
-const salida = join(raiz, 'powerbi');
-mkdirSync(salida, { recursive: true });
-const guardar = (archivo, cols, sql, ...p) => writeFileSync(join(salida, archivo), csv(cols, db.prepare(sql).all(...p)), 'utf8');
-
-guardar('fact_movimiento.csv', ['id', 'fecha', 'tipo', 'clave_categoria', 'monto', 'monto_firmado', 'nota'],
-  'SELECT id, fecha, tipo, clave_categoria, monto, monto_firmado, nota FROM vw_movimiento_bi WHERE usuario_id = ? ORDER BY fecha, id', U);
-guardar('dim_categoria.csv', ['clave', 'nombre', 'tipo', 'grupo', 'tope_mensual', 'tope_diario'],
-  'SELECT clave, nombre, tipo, grupo, tope_mensual, tope_diario FROM categoria WHERE usuario_id = ? ORDER BY orden', U);
-guardar('dim_fecha.csv', ['fecha', 'anio', 'mes', 'nombre_mes', 'anio_mes', 'dia', 'dia_semana_num', 'nombre_dia', 'semana_iso', 'trimestre', 'es_fin_de_semana'],
-  'SELECT * FROM dim_fecha ORDER BY fecha');
-guardar('ingreso_plan.csv', ['mes', 'monto'], 'SELECT mes, monto FROM ingreso_plan WHERE usuario_id = ? ORDER BY mes', U);
-
-// ---------- Texto del kit para la app ----------
-const kit = {
-  dax: readFileSync(join(raiz, 'powerbi', 'medidas.dax'), 'utf8'),
-  pq: readFileSync(join(raiz, 'powerbi', 'transformaciones.pq'), 'utf8'),
-  tema: readFileSync(join(raiz, 'powerbi', 'tema-powerbi.json'), 'utf8')
-};
-mkdirSync(join(raiz, 'app', 'js'), { recursive: true });
-writeFileSync(join(raiz, 'app', 'js', 'kit-data.js'),
-  '// Generado por database/build-db.mjs desde ../powerbi. No editar a mano.\nwindow.App = window.App || {};\nApp.kit = ' + JSON.stringify(kit) + ';\n', 'utf8');
 
 // ---------- Comprobaciones ----------
 const cuenta = t => db.prepare(`SELECT COUNT(*) AS c FROM ${t}`).get().c;

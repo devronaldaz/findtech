@@ -2,7 +2,7 @@
 (function (A) {
   'use strict';
   const h = A.h, ui = A.ui, $ = A.$;
-  const NAV = [['panel', 'Panel'], ['registrar', 'Registrar'], ['movimientos', 'Movimientos'], ['powerbi', 'Power BI'], ['ajustes', 'Ajustes']];
+  const NAV = [['panel', 'Panel'], ['registrar', 'Registrar'], ['movimientos', 'Movimientos'], ['estadisticas', 'Estadísticas'], ['ajustes', 'Ajustes']];
   const main = $('main'), rail = $('rail'), scrim = $('scrim'), app = document.querySelector('.app');
   let hadLogin = false, hadCfg = null, shown = false;
 

@@ -40,7 +40,7 @@
 
       function dataSection() {
         return h('div', { class: 'form' },
-          h('div', { class: 'notice' }, 'Guardamos ' + A.state.movs.length + ' movimientos. Para llevarlos a Excel o Power BI, usa la pantalla Power BI o el botón de copiar CSV en Movimientos.'),
+          h('div', { class: 'notice' }, 'Guardamos ' + A.state.movs.length + ' movimientos. Para llevarlos a Excel, usa el botón de copiar CSV en Movimientos.'),
           h('div', { class: 'danger-zone' }, h('h3', null, 'Zona de peligro'),
             h('p', { class: 'secondary muted' }, 'Borra tu perfil, tus topes y todos tus movimientos. No se puede deshacer.'),
             h('div', null, ui.btn('Borrar todos mis datos', { kind: 'danger', onclick: () => ui.confirm({

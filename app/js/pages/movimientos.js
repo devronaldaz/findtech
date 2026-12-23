@@ -112,7 +112,7 @@
       const exportBtn = ui.iconBtn('Copiar CSV', 'copy', async () => {
         const list = filtered();
         const text = A.csv(['fecha', 'tipo', 'categoria', 'monto', 'nota'], list.map(m => ({ fecha: m.fecha, tipo: m.tipo, categoria: m.categoria, monto: m.monto, nota: m.nota || '' })));
-        (await ui.copy(text)) ? ui.toast('CSV copiado: ' + list.length + ' movimientos.') : ui.toast('No pudimos copiar el CSV. Prueba desde la pantalla Power BI.', { error: true });
+        (await ui.copy(text)) ? ui.toast('CSV copiado: ' + list.length + ' movimientos.') : ui.toast('No pudimos copiar el CSV. Vuelve a intentar.', { error: true });
       });
 
       const prev = ui.btn('Anterior', { kind: 'secondary', onclick: () => { view.page--; renderTable(); } });

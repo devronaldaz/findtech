@@ -222,7 +222,7 @@ window.App = window.App || {};
   const lsSave = () => { try { localStorage.setItem(LS, JSON.stringify({ cfg: A.state.cfg, movs: A.state.movs })); } catch (e) { /* sin almacenamiento */ } };
   const ready = () => { A.state.loaded = A.state.cfgReady && A.state.movsReady; A.emit('data'); };
 
-  /* Modo Firebase (para Vercel): Firestore propio, acceso con Google. Power BI lee estos mismos datos por la API /api/bi. */
+  /* Modo Firebase (para Vercel): Firestore propio, acceso con Google.  */
   let fb = null, fdb = null, fUser = null, fUnsubs = [];
   const fbCfg = () => (window.PRESUPUESTO_CONFIG || {}).firebase || {};
   const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
@@ -308,44 +308,11 @@ window.App = window.App || {};
     }
   };
 
-  /* ---------- Exportación para Power BI (mismas columnas que database/schema.sql) ---------- */
+  /* ---------- CSV (copiar movimientos) ---------- */
   const celda = v => {
     let s = v == null ? '' : String(v);
     if (/^[=+\-@]/.test(s) && isNaN(Number(s))) s = "'" + s;
     return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
   A.csv = (cols, rows) => [cols.join(','), ...rows.map(r => cols.map(c => celda(r[c])).join(','))].join('\n') + '\n';
-  const semanaIso = d => {
-    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-    const dn = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dn);
-    const a = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-    return Math.ceil(((t - a) / 864e5 + 1) / 7);
-  };
-  A.kitTables = (desde, hasta) => {
-    const cfg = A.state.cfg;
-    const movs = A.state.movs.filter(m => m.fecha >= desde && m.fecha <= hasta).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.ts - b.ts);
-    const fact = movs.map(m => ({
-      id: m.id, fecha: m.fecha, tipo: m.tipo, clave_categoria: m.categoria, monto: m.monto,
-      monto_firmado: (m.tipo === 'ingreso' || m.tipo === 'retiro') ? m.monto : -m.monto, nota: m.nota || ''
-    }));
-    const known = new Set(cfg.cats.map(c => c.k));
-    const cats = cfg.cats.map(c => ({ clave: c.k, nombre: c.n, tipo: c.t, grupo: c.g, tope_mensual: c.cap || 0, tope_diario: c.daily > 0 ? c.daily : '' }));
-    movs.filter(m => m.tipo === 'gasto' && !known.has(m.categoria)).forEach(m => {
-      known.add(m.categoria); cats.push({ clave: m.categoria, nombre: A.cap1(m.categoria), tipo: 'variable', grupo: 'imprevistos', tope_mensual: 0, tope_diario: '' });
-    });
-    const fechas = [];
-    for (let d = A.parseYmd(desde), fin = A.parseYmd(hasta); d <= fin; d.setDate(d.getDate() + 1)) {
-      const dow = (d.getDay() + 6) % 7 + 1, f = A.ymd(d);
-      fechas.push({ fecha: f, anio: d.getFullYear(), mes: d.getMonth() + 1, nombre_mes: A.MESES[d.getMonth()], anio_mes: f.slice(0, 7), dia: d.getDate(),
-        dia_semana_num: dow, nombre_dia: A.DIAS[dow - 1], semana_iso: semanaIso(d), trimestre: Math.floor(d.getMonth() / 3) + 1, es_fin_de_semana: dow >= 6 ? 1 : 0 });
-    }
-    const plan = A.plan(cfg).map((m, i) => ({ mes: i + 1, monto: m }));
-    const T = (name, cols, rows) => ({ name, file: name + '.csv', cols, rows, csv: A.csv(cols, rows) });
-    return [
-      T('fact_movimiento', ['id', 'fecha', 'tipo', 'clave_categoria', 'monto', 'monto_firmado', 'nota'], fact),
-      T('dim_categoria', ['clave', 'nombre', 'tipo', 'grupo', 'tope_mensual', 'tope_diario'], cats),
-      T('dim_fecha', ['fecha', 'anio', 'mes', 'nombre_mes', 'anio_mes', 'dia', 'dia_semana_num', 'nombre_dia', 'semana_iso', 'trimestre', 'es_fin_de_semana'], fechas),
-      T('ingreso_plan', ['mes', 'monto'], plan)
-    ];
-  };
 })(window.App);
