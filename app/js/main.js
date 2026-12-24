@@ -2,7 +2,7 @@
 (function (A) {
   'use strict';
   const h = A.h, ui = A.ui, $ = A.$;
-  const NAV = [['panel', 'Panel'], ['registrar', 'Registrar'], ['movimientos', 'Movimientos'], ['estadisticas', 'Estadísticas'], ['ajustes', 'Ajustes']];
+  const NAV = [['panel', 'Panel', '🏠'], ['registrar', 'Registrar', '✍️'], ['movimientos', 'Movimientos', '🧾'], ['estadisticas', 'Estadísticas', '📊'], ['ajustes', 'Ajustes', '⚙️']];
   const main = $('main'), rail = $('rail'), scrim = $('scrim'), app = document.querySelector('.app');
   let hadLogin = false, hadCfg = null, shown = false;
 
@@ -22,8 +22,8 @@
 
   function buildChrome() {
     rail.replaceChildren(
-      h('div', { class: 'brand' }, 'Presupuesto personal', h('small', null, 'Tus datos son privados')),
-      h('nav', { class: 'nav', 'aria-label': 'Principal' }, NAV.map(n => h('a', { href: '#' + n[0], 'data-r': n[0], onclick: () => closeMenu(false) }, n[1]))),
+      h('div', { class: 'brand' }, h('span', { class: 'logo', 'aria-hidden': 'true' }, '💸'), h('span', null, 'Presupuesto personal', h('small', null, 'Tus datos son privados'))),
+      h('nav', { class: 'nav', 'aria-label': 'Principal' }, NAV.map(n => h('a', { href: '#' + n[0], 'data-r': n[0], onclick: () => closeMenu(false) }, h('span', { class: 'ni', 'aria-hidden': 'true' }, n[2]), n[1]))),
       h('div', { class: 'rail-foot meta', id: 'rail-foot' }));
     const top = $('topbar');
     const btn = ui.iconBtn('Abrir menú', 'menu', openMenu);

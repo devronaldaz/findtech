@@ -110,6 +110,7 @@
 
   /* ---------- Estados vacíos dentro del marco ---------- */
   ui.empty = o => h('div', { class: 'empty' },
+    o.emoji ? h('div', { class: 'empty-emoji', 'aria-hidden': 'true' }, o.emoji) : null,
     h('h2', null, o.title), h('p', null, o.body),
     h('div', { class: 'btns' }, o.actions || []));
 

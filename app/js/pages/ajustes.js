@@ -52,7 +52,7 @@
       }
 
       root.replaceChildren(h('div', { class: 'page' },
-        h('div', { class: 'page-head' }, h('div', { class: 'txt' }, h('h1', null, 'Ajustes'), h('p', { class: 'desc' }, 'Cambia cómo funciona tu presupuesto.'))),
+        h('div', { class: 'page-head' }, h('div', { class: 'txt' }, h('h1', null, '⚙️ Ajustes'), h('p', { class: 'desc' }, 'Cambia cómo funciona tu presupuesto.'))),
         h('div', { class: 'settings' }, nav, h('div', null, sel.el, body))));
       draw();
     }

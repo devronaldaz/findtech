@@ -44,7 +44,7 @@
     const chartPanel = h('section', { class: 'frame panel', 'aria-labelledby': 'h-ritmo' },
       h('h2', { id: 'h-ritmo' }, 'Ritmo de gasto de ' + A.MESES[now.getMonth()]),
       gMes.length === 0
-        ? ui.empty({ title: 'Aún no hay gastos este mes', body: 'Anota tus gastos para ver si vas por debajo o por encima del ritmo de tu presupuesto.', actions: [ui.btn('Registrar movimiento', { href: '#registrar' })] })
+        ? ui.empty({ emoji: '🌱', title: 'Aún no hay gastos este mes', body: 'Anota tus gastos para ver si vas por debajo o por encima del ritmo de tu presupuesto.', actions: [ui.btn('Registrar movimiento', { href: '#registrar' })] })
         : [chartBox,
           h('div', { class: 'legend' }, h('span', null, 'Gasto acumulado'), h('span', { class: 'p' }, 'Ritmo del presupuesto')),
           h('p', { class: 'secondary' }, 'Llevas ' + A.money(acc) + (presup > 0 ? '; al ritmo de tu presupuesto deberías ir en ' + A.money(plan[dayNow - 1]) + '. ' : '. ')
@@ -55,14 +55,14 @@
       .filter(r => r.c.cap > 0 || r.s > 0)
       .sort((a, b) => (b.c.cap ? b.s / b.c.cap : 9) - (a.c.cap ? a.s / a.c.cap : 9)).slice(0, 6);
     const catPanel = h('section', { class: 'frame panel', 'aria-labelledby': 'h-cat' }, h('h2', { id: 'h-cat' }, 'Presupuesto por categoría'),
-      rows.length ? h('div', { class: 'rows' }, rows.map(r => ui.meter(r.c.n, r.s, r.c.cap, r.c.t === 'fijo')))
+      rows.length ? h('div', { class: 'rows' }, rows.map(r => ui.meter(A.emoji(r.c.k) + ' ' + r.c.n, r.s, r.c.cap, r.c.t === 'fijo')))
         : h('p', { class: 'secondary muted' }, 'Define topes en Ajustes para ver cuánto te queda en cada categoría.'));
     const last = movs.slice().sort((a, b) => b.fecha.localeCompare(a.fecha) || b.ts - a.ts).slice(0, 5);
     const lastPanel = h('section', { class: 'frame panel', 'aria-labelledby': 'h-ult' }, h('h2', { id: 'h-ult' }, 'Últimos movimientos'),
       last.length ? h('div', { class: 'feed' }, last.map(m => {
         const cls = m.tipo === 'ingreso' || m.tipo === 'retiro' ? 'in' : m.tipo === 'ahorro' ? 'sv' : '';
         const sign = m.tipo === 'gasto' ? '−' : m.tipo === 'ahorro' ? '→' : '+';
-        return h('div', { class: 'it' }, h('span', null, A.catLabel(m.categoria, m.tipo), h('small', null, A.fechaCorta(m.fecha) + (m.nota ? ' · ' + m.nota : ''))), h('span', { class: 'num ' + cls }, sign + ' ' + A.money(m.monto, false)));
+        return h('div', { class: 'it' }, h('span', null, A.emoji(m.categoria) + ' ' + A.catLabel(m.categoria, m.tipo), h('small', null, A.fechaCorta(m.fecha) + (m.nota ? ' · ' + m.nota : ''))), h('span', { class: 'num ' + cls }, sign + ' ' + A.money(m.monto, false)));
       })) : h('p', { class: 'secondary muted' }, 'Todavía no hay movimientos.'),
       h('div', null, ui.btn('Ver todos los movimientos', { kind: 'quiet', href: '#movimientos' })));
 
@@ -70,11 +70,17 @@
       ? h('div', { class: 'notice warn', role: 'status' }, 'Tus topes suman ' + A.money(presup) + ', ' + A.money(presup - suav) + ' más que tu ingreso mensual de presupuesto (' + A.money(suav) + '). ',
         ui.btn('Revisar topes', { kind: 'quiet', href: '#ajustes' })) : null;
 
-    const nombre = cfg.perfil.nombre;
+    const nombre = cfg.perfil.nombre, hora = now.getHours();
+    const saludo = hora < 12 ? 'Buenos días' : hora < 19 ? 'Buenas tardes' : 'Buenas noches';
+    const ritmo = presup > 0 ? presup * dayNow / dim : 0;
+    const msg = !gMes.length ? 'Anota tu primer gasto del mes ✍️' : presup <= 0 ? 'Define tus topes en Ajustes para medir tu ritmo 🎯' : spentMes <= ritmo ? 'Vas dentro de tu ritmo este mes. ¡Sigue así! 🎉' : 'Vas por encima del ritmo, aún estás a tiempo de ajustar 💪';
+    const hero = h('div', { class: 'hero' }, h('div', { class: 'ht' }, h('p', { class: 'hi' }, saludo + (nombre ? ', ' + nombre : '') + ' 👋'), h('p', { class: 'hm' }, msg)),
+      h('div', { class: 'hart', 'aria-hidden': 'true' }, h('span', null, '💸'), h('span', null, '🪙'), h('span', null, '📈')));
     root.replaceChildren(h('div', { class: 'page' },
       h('div', { class: 'page-head' },
-        h('div', { class: 'txt' }, h('h1', null, 'Panel'), h('p', { class: 'desc' }, (nombre ? nombre + ', así' : 'Así') + ' vas en ' + A.MESES[now.getMonth()] + ' de ' + now.getFullYear() + '.')),
+        h('div', { class: 'txt' }, h('h1', null, '🏠 Panel'), h('p', { class: 'desc' }, (nombre ? nombre + ', así' : 'Así') + ' vas en ' + A.MESES[now.getMonth()] + ' de ' + now.getFullYear() + '.')),
         ui.btn('Registrar movimiento', { href: '#registrar' })),
+      hero,
       warn,
       h('div', { class: 'kpis' }, k1, k2, k3, k4, k5),
       chartPanel,

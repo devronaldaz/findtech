@@ -66,24 +66,24 @@
     // Gasto por mes (últimos 6)
     const meses = [];
     for (let i = 5; i >= 0; i--) { const d = firstDay(now.getFullYear(), now.getMonth() - i); const k = mk(d); meses.push({ k, label: A.MESES_CORTO[d.getMonth()], v: A.sum(all.filter(m => m.tipo === 'gasto' && m.fecha.slice(0, 7) === k)), now: k === curMk }); }
-    const chartPanel = h('section', { class: 'frame panel', 'aria-labelledby': 'h-mes' }, h('h2', { id: 'h-mes' }, 'Gasto de los últimos 6 meses'),
+    const chartPanel = h('section', { class: 'frame panel', 'aria-labelledby': 'h-mes' }, h('h2', { id: 'h-mes' }, '📅 Gasto de los últimos 6 meses'),
       meses.some(m => m.v > 0) ? [barChart(meses, presup), h('div', { class: 'legend' }, h('span', null, 'Gasto del mes'), presup > 0 ? h('span', { class: 'p' }, 'Presupuesto mensual (' + A.money(presup) + ')') : null)]
-        : ui.empty({ title: 'Aún no hay gastos', body: 'Registra tus gastos y aquí verás cómo cambian mes a mes.', actions: [ui.btn('Registrar movimiento', { href: '#registrar' })] }));
+        : ui.empty({ emoji: '📈', title: 'Aún no hay gastos', body: 'Registra tus gastos y aquí verás cómo cambian mes a mes.', actions: [ui.btn('Registrar movimiento', { href: '#registrar' })] }));
 
     // En qué gastas
     const porCat = cfg.cats.map(c => ({ c, v: A.sum(gastos.filter(m => m.categoria === c.k)) }));
     gastos.forEach(m => { if (!cfg.cats.some(c => c.k === m.categoria) && !porCat.some(r => r.c.k === m.categoria)) porCat.push({ c: { k: m.categoria, n: A.catLabel(m.categoria, 'gasto'), g: 'imprevistos' }, v: A.sum(gastos.filter(x => x.categoria === m.categoria)) }); });
     const filas = porCat.filter(r => r.v > 0).sort((a, b) => b.v - a.v);
-    const catPanel = h('section', { class: 'frame panel', 'aria-labelledby': 'h-cat' }, h('h2', { id: 'h-cat' }, 'En qué gastas'),
+    const catPanel = h('section', { class: 'frame panel', 'aria-labelledby': 'h-cat' }, h('h2', { id: 'h-cat' }, '🛒 En qué gastas'),
       filas.length ? h('div', { class: 'rows' }, filas.map(r => {
         const pct = gastado > 0 ? r.v / gastado * 100 : 0;
-        return h('div', { class: 'share' }, h('div', { class: 'top' }, h('span', null, r.c.n), h('span', { class: 'num' }, A.money(r.v) + ' · ' + Math.round(pct) + ' %')),
+        return h('div', { class: 'share' }, h('div', { class: 'top' }, h('span', null, A.emoji(r.c.k) + ' ' + r.c.n), h('span', { class: 'num' }, A.money(r.v) + ' · ' + Math.round(pct) + ' %')),
           h('div', { class: 'track', role: 'img', 'aria-label': r.c.n + ': ' + Math.round(pct) + ' % de tus gastos' }, h('div', { class: 'fill', style: 'width:' + Math.max(2, pct) + '%' })));
       })) : h('p', { class: 'secondary muted' }, 'No hay gastos en este periodo.'));
 
     // Por tipo de gasto
     const porGrupo = Object.keys(GRUPOS).map(g => ({ g, v: A.sum(filas.filter(r => (r.c.g || 'imprevistos') === g), r => r.v) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
-    const grupoPanel = h('section', { class: 'frame panel', 'aria-labelledby': 'h-gru' }, h('h2', { id: 'h-gru' }, 'Por tipo de gasto'),
+    const grupoPanel = h('section', { class: 'frame panel', 'aria-labelledby': 'h-gru' }, h('h2', { id: 'h-gru' }, '🧩 Por tipo de gasto'),
       porGrupo.length ? h('div', { class: 'rows' }, porGrupo.map(x => h('div', { class: 'share' }, h('div', { class: 'top' }, h('span', null, GRUPOS[x.g]), h('span', { class: 'num' }, A.money(x.v) + ' · ' + Math.round(x.v / gastado * 100) + ' %')),
         h('div', { class: 'track' }, h('div', { class: 'fill alt', style: 'width:' + Math.max(2, x.v / gastado * 100) + '%' })))))
         : h('p', { class: 'secondary muted' }, 'Sin datos todavía.'));
@@ -116,16 +116,16 @@
       est.push(['Tus metas de ahorro', falta === 0 ? 'Ya alcanzaste tus metas (' + A.money(ahorrado) + ').' : prom > 0 ? 'Llevas ' + A.money(ahorrado) + ' de ' + A.money(metaTot) + '. Ahorrando ' + A.money(prom) + ' al mes (tu promedio reciente) llegarías en unos ' + Math.ceil(falta / prom) + ' meses, hacia ' + (function () { const d = new Date(now.getFullYear(), now.getMonth() + Math.ceil(falta / prom), 1); return A.MESES[d.getMonth()] + ' de ' + d.getFullYear(); })() + '.' : 'Llevas ' + A.money(ahorrado) + ' de ' + A.money(metaTot) + '. Aún no hay aportes recientes para estimar cuándo llegarás.', 'ok']);
     }
     if (gastos.length && dow[topDow] > 0) est.push(['Tu día más caro', 'Gastas más los ' + DIAS[topDow] + ': ' + Math.round(dow[topDow] / gastado * 100) + ' % de tus gastos del periodo.', 'ok']);
-    const estPanel = h('section', { class: 'frame panel', 'aria-labelledby': 'h-est' }, h('h2', { id: 'h-est' }, 'Estimaciones'),
+    const estPanel = h('section', { class: 'frame panel', 'aria-labelledby': 'h-est' }, h('h2', { id: 'h-est' }, '🔮 Estimaciones'),
       h('p', { class: 'meta' }, 'Son proyecciones simples con tu promedio. Cambian conforme registras, y no son una promesa.'),
       est.length ? h('div', { class: 'est' }, est.map(e => h('div', { class: 'it ' + e[2] }, h('div', { class: 'n' }, e[0]), h('p', { class: 'secondary' }, e[1]))))
-        : ui.empty({ title: 'Aún no hay con qué estimar', body: 'Con unos días de gastos registrados calculamos tu cierre de mes y cuánto te dura la caja.', actions: [ui.btn('Registrar movimiento', { href: '#registrar' })] }));
+        : ui.empty({ emoji: '🔮', title: 'Aún no hay con qué estimar', body: 'Con unos días de gastos registrados calculamos tu cierre de mes y cuánto te dura la caja.', actions: [ui.btn('Registrar movimiento', { href: '#registrar' })] }));
 
     const resumen = () => ['Resumen (' + PERIODOS[periodo] + ')', 'Ingresos: ' + A.money(ingresos), 'Gastos: ' + A.money(gastado), 'Ahorro neto: ' + A.money(ahorroNeto), 'Gasto por día: ' + A.money(promDia)]
       .concat(filas.slice(0, 5).map(r => '- ' + r.c.n + ': ' + A.money(r.v))).concat(est.map(e => e[0] + ': ' + e[1])).join('\n');
 
     root.replaceChildren(h('div', { class: 'page' },
-      h('div', { class: 'page-head' }, h('div', { class: 'txt' }, h('h1', null, 'Estadísticas'), h('p', { class: 'desc' }, 'Métricas, gráficos y estimaciones calculados con tus propios movimientos.')),
+      h('div', { class: 'page-head' }, h('div', { class: 'txt' }, h('h1', null, '📊 Estadísticas'), h('p', { class: 'desc' }, 'Métricas, gráficos y estimaciones calculados con tus propios movimientos.')),
         ui.btn('Copiar resumen', { kind: 'secondary', onclick: async () => { (await ui.copy(resumen())) ? ui.toast('Resumen copiado.') : ui.toast('No pudimos copiar el resumen.', { error: true }); } })),
       segs, kpis, chartPanel, estPanel, h('div', { class: 'two' }, catPanel, grupoPanel)));
   }

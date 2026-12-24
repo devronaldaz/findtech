@@ -63,12 +63,12 @@
       function tile(k, name, sub, plus) {
         const on = k === catKey;
         const b = h('button', { type: 'button', class: 'tile' + (on ? ' on' : '') + (plus ? ' plus' : ''), role: 'radio', 'aria-checked': on ? 'true' : 'false' },
-          h('span', { class: 'tn' }, plus ? '+ ' + name : name), sub ? h('span', { class: 'ts' }, sub) : null);
+          h('span', { class: 'te', 'aria-hidden': 'true' }, plus ? '➕' : A.emoji(k)), h('span', { class: 'tn' }, name), sub ? h('span', { class: 'ts' }, sub) : null);
         b.addEventListener('click', () => { catKey = k; drawTiles(); saveDraft(); if (k === '__nueva') nueva.input.focus(); else monto.input.focus(); });
         return b;
       }
       const drawTabs = () => tabs.replaceChildren(...Object.keys(NOMBRES).map(k => {
-        const b = h('button', { type: 'button', role: 'radio', 'aria-checked': k === tipo ? 'true' : 'false', class: k === tipo ? 'on' : '' }, NOMBRES[k]);
+        const b = h('button', { type: 'button', role: 'radio', 'aria-checked': k === tipo ? 'true' : 'false', class: k === tipo ? 'on' : '' }, { gasto: '💸 ', ingreso: '💰 ', ahorro: '🐷 ', retiro: '🏧 ' }[k] + NOMBRES[k]);
         b.addEventListener('click', () => { tipo = k; catKey = ''; drawTabs(); drawTiles(); saveDraft(); monto.input.focus(); });
         return b;
       }));
@@ -166,7 +166,7 @@
       }
 
       root.replaceChildren(h('div', { class: 'page' },
-        h('div', { class: 'page-head' }, h('div', { class: 'txt' }, h('h1', null, 'Registrar movimiento'), h('p', { class: 'desc' }, 'Monto, un toque en la categoría y listo.'))),
+        h('div', { class: 'page-head' }, h('div', { class: 'txt' }, h('h1', null, '✍️ Registrar movimiento'), h('p', { class: 'desc' }, 'Monto, un toque en la categoría y listo.'))),
         h('div', { class: 'col', id: 'col' }, form, recent)));
 
       // Restaurar borrador.

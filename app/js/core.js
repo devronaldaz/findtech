@@ -91,6 +91,8 @@ window.App = window.App || {};
       powerbi: Object.assign(b.powerbi, d.powerbi)
     };
   };
+  const EMO = { alquiler: '🏠', vivienda: '🏠', comida: '🍽️', transporte: '🚌', celular: '📱', servicios: '💡', suscripciones: '✨', gym: '🏋️', casa: '👨‍👩‍👧', academico: '📚', hormiga: '🐜', ocio: '🎉', salud: '💊', otros: '📦', reserva: '🛟', emergencia: '🚨', beca: '🎓', sueldo: '💼', mesada: '🤝', otro: '💰', ahorro: '🐷' };
+  A.emoji = k => EMO[k] || '🏷️';
   A.clone = o => JSON.parse(JSON.stringify(o));
 
   /* ---------- Cálculos ---------- */

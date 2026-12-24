@@ -51,8 +51,8 @@
     if (!rows.length) {
       const first = all === 0;
       els.body.append(h('tr', null, h('td', { colspan: 6 }, ui.empty(first
-        ? { title: 'Aún no hay movimientos', body: 'Anota tu primer gasto o ingreso para ver tu caja y tus topes.', actions: [ui.btn('Registrar movimiento', { href: '#registrar' })] }
-        : { title: 'Ningún movimiento coincide', body: 'Prueba con otras palabras o quita los filtros.', actions: [ui.btn('Limpiar filtros', { onclick: clearFilters }), ui.btn('Registrar movimiento', { kind: 'secondary', href: '#registrar' })] }))));
+        ? { emoji: '🪙', title: 'Aún no hay movimientos', body: 'Anota tu primer gasto o ingreso para ver tu caja y tus topes.', actions: [ui.btn('Registrar movimiento', { href: '#registrar' })] }
+        : { emoji: '🔎', title: 'Ningún movimiento coincide', body: 'Prueba con otras palabras o quita los filtros.', actions: [ui.btn('Limpiar filtros', { onclick: clearFilters }), ui.btn('Registrar movimiento', { kind: 'secondary', href: '#registrar' })] }))));
     }
     rows.forEach(m => {
       const label = A.catLabel(m.categoria, m.tipo);
@@ -66,7 +66,7 @@
         onconfirm: async () => { await A.store.delMov(m.id); ui.toast('Movimiento borrado.'); }
       }));
       els.body.append(h('tr', null,
-        h('td', { class: 'num' }, A.fechaCorta(m.fecha)), h('td', null, label), h('td', { class: 'nota' }, m.nota || ''),
+        h('td', { class: 'num' }, A.fechaCorta(m.fecha)), h('td', null, h('span', { class: 'te', 'aria-hidden': 'true' }, A.emoji(m.categoria)), ' ', label), h('td', { class: 'nota' }, m.nota || ''),
         h('td', null, TIPOS[m.tipo]), h('td', { class: 'r num ' + cls }, sign + ' ' + A.money(m.monto, false)), h('td', { class: 'r' }, del)));
     });
     els.info.textContent = list.length + (list.length === 1 ? ' movimiento' : ' movimientos') + ' · Página ' + (view.page + 1) + ' de ' + pages;
@@ -126,7 +126,7 @@
 
       root.replaceChildren(h('div', { class: 'page' },
         h('div', { class: 'page-head' },
-          h('div', { class: 'txt' }, h('h1', null, 'Movimientos'), h('p', { class: 'desc' }, 'Todo lo que anotaste. Busca, filtra y borra lo que no corresponda.')),
+          h('div', { class: 'txt' }, h('h1', null, '🧾 Movimientos'), h('p', { class: 'desc' }, 'Todo lo que anotaste. Busca, filtra y borra lo que no corresponda.')),
           ui.btn('Registrar movimiento', { href: '#registrar' })),
         h('div', { class: 'toolbar' }, q.el, h('div', { class: 'pop-anchor' }, fbtn, pop), exportBtn),
         chips,
