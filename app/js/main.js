@@ -55,9 +55,9 @@
     const ref = 'ref-' + Date.now().toString(36);
     main.replaceChildren(h('div', { class: 'page' }, h('div', { class: 'frame' }, ui.empty({
       title: 'No pudimos leer tus datos',
-      body: 'Revisa tu conexión y recarga la página. Si sigue pasando, copia los detalles para pedir ayuda.',
+      body: 'Revisa tu conexión y recarga la página. Si sigue pasando, copia los detalles para pedir ayuda.' + (A.state.errorInfo ? ' Código: ' + A.state.errorInfo : ''),
       actions: [ui.btn('Recargar página', { onclick: () => location.reload() }),
-        ui.btn('Copiar detalles del error', { kind: 'secondary', onclick: async () => { (await ui.copy(JSON.stringify({ ref, modo: A.state.mode, hora: new Date().toISOString() }))) && ui.toast('Detalles copiados.'); } })]
+        ui.btn('Copiar detalles del error', { kind: 'secondary', onclick: async () => { (await ui.copy(JSON.stringify({ ref, modo: A.state.mode, codigo: A.state.errorInfo || null, hora: new Date().toISOString() }))) && ui.toast('Detalles copiados.'); } })]
     }))));
   }
 
@@ -78,7 +78,7 @@
   }
 
   A.on('data', () => {
-    if (!A.state.loaded) return;
+    if (!A.state.loaded) { if (A.state.mode === 'firebase' && !A.state.needLogin && !A.state.error) showSkeleton(); return; }
     const has = !!A.state.cfg;
     if (hadCfg === null || has !== hadCfg || !!A.state.needLogin !== hadLogin) { hadCfg = has; hadLogin = !!A.state.needLogin; render(); return; }
     const p = A.pages[A.current];

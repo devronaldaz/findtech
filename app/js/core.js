@@ -236,11 +236,15 @@ window.App = window.App || {};
     await Promise.all([loadScript(V + 'firebase-auth-compat.js'), loadScript(V + 'firebase-firestore-compat.js')]);
     fb = window.firebase; fb.initializeApp(fbCfg()); fdb = fb.firestore();
     A.state.mode = 'firebase';
-    const fail = () => { A.state.error = true; A.emit('error'); };
+    const fail = e => { A.state.error = true; A.state.errorInfo = (e && (e.code || e.message)) || 'desconocido'; A.emit('error'); };
+    let wait = null;
     fb.auth().onAuthStateChanged(user => {
+      clearTimeout(wait);
       fUnsubs.forEach(u => u()); fUnsubs = []; fUser = user;
       if (!user) { A.state.needLogin = true; A.state.cfg = null; A.state.movs = []; A.state.cfgReady = A.state.movsReady = true; ready(); return; }
       A.state.needLogin = false; A.state.loaded = false; A.state.cfgReady = A.state.movsReady = false;
+      A.emit('data');
+      wait = setTimeout(() => { if (!A.state.loaded) fail({ code: 'sin-respuesta-de-firestore' }); }, 12000);
       fUnsubs.push(fCol('movs').onSnapshot(snap => {
         A.state.movs = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
         A.state.movsReady = true; ready();
