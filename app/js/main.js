@@ -67,7 +67,7 @@
     let r = routeOf();
     if (A.state.needLogin) r = 'login';
     else if (!A.state.cfg) r = 'inicio';
-    else if (r === 'inicio' || !A.pages[r]) r = 'panel';
+    else if (r === 'inicio' || r === 'login' || !A.pages[r]) r = 'panel';
     if (location.hash !== '#' + r) history.replaceState(null, '', '#' + r);
     const changed = A.current !== r;
     A.current = r;
