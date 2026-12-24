@@ -238,6 +238,7 @@ window.App = window.App || {};
     A.state.mode = 'firebase';
     const fail = e => { A.state.error = true; A.state.errorInfo = (e && (e.code || e.message)) || 'desconocido'; A.emit('error'); };
     let wait = null;
+    fb.auth().getRedirectResult().catch(fail);
     fb.auth().onAuthStateChanged(user => {
       clearTimeout(wait);
       fUnsubs.forEach(u => u()); fUnsubs = []; fUser = user;
@@ -297,8 +298,13 @@ window.App = window.App || {};
       else { A.state.movs = A.state.movs.filter(m => m.id !== id); lsSave(); A.emit('data'); }
     },
     async signIn() {
-      const r = await fb.auth().signInWithPopup(new fb.auth.GoogleAuthProvider());
-      return r;
+      const p = new fb.auth.GoogleAuthProvider();
+      p.setCustomParameters({ prompt: 'select_account' });
+      try { return await fb.auth().signInWithPopup(p); }
+      catch (e) {
+        if (e && ['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'].includes(e.code)) { await fb.auth().signInWithRedirect(p); return null; }
+        throw e;
+      }
     },
     async signOut() { await fb.auth().signOut(); },
     async wipe() {

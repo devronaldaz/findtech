@@ -16,7 +16,7 @@
         catch (err) {
           ui.toast(err && err.code === 'auth/popup-closed-by-user' ? 'Cerraste la ventana. Toca el botón para intentar de nuevo.'
             : err && err.code === 'auth/unauthorized-domain' ? 'Este dominio aún no está autorizado en Firebase. Agrégalo en Authentication > Dominios autorizados.'
-            : 'No pudimos iniciar sesión. Revisa tu conexión y vuelve a intentar.', { error: true });
+                 : 'No pudimos iniciar sesión (' + ((err && err.code) || 'error') + '). Revisa tu conexión y vuelve a intentar.', { error: true });
         }
         btn.disabled = false; label.textContent = 'Continuar con Google';
       });
